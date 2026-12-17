@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -140,7 +141,13 @@ private fun ReplyDialog(item: FeedbackItem) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
             ) {
-                Text(item.reply.orEmpty(), style = MaterialTheme.typography.bodyMedium)
+                // Long-press copies (a redeem code); links open (the store's redeem page)
+                SelectionContainer {
+                    Text(
+                        linkified(item.reply.orEmpty(), MaterialTheme.colorScheme.primary),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 Text(
                     stringResource(R.string.appconfig_your_message) + "\n" + item.message,
                     style = MaterialTheme.typography.bodySmall,

@@ -1,6 +1,7 @@
 package com.leon.appconfig.compose
 
 import android.widget.Toast
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -165,11 +166,13 @@ private fun HistoryItem(item: FeedbackItem) {
         )
         Text(item.message, style = MaterialTheme.typography.bodySmall)
         item.reply?.let { reply ->
-            Text(
-                stringResource(R.string.appconfig_feedback_reply) + "：" + reply,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            SelectionContainer {
+                Text(
+                    linkified(stringResource(R.string.appconfig_feedback_reply) + "：" + reply, MaterialTheme.colorScheme.primary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

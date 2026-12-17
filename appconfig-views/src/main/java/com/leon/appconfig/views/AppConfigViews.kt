@@ -178,7 +178,7 @@ object AppConfigViews {
 
         private fun replyDialog(item: FeedbackItem): Dialog {
             val column = column(activity)
-            column.addView(TextView(activity).apply { text = item.reply.orEmpty() })
+            column.addView(TextView(activity).apply { text = item.reply.orEmpty(); linksAndCopy() })
             column.addView(TextView(activity).apply {
                 text = activity.getString(R.string.appconfig_your_message) + "\n" + item.message
                 textSize = 13f
@@ -292,6 +292,7 @@ object AppConfigViews {
                         text = date + "\n" + item.message + reply
                         textSize = 13f
                         setPadding(0, dp(activity, 6), 0, dp(activity, 6))
+                        if (item.reply != null) linksAndCopy()
                     })
                 }
                 items.filter { it.reply != null }.forEach(AppConfig::markReplySeen)
@@ -316,4 +317,11 @@ object AppConfigViews {
         } catch (_: ActivityNotFoundException) {
         }
     }
+}
+
+/** Web links in a reply open (the store's redeem page); long-press selects and copies (a redeem code). */
+private fun TextView.linksAndCopy() {
+    android.text.util.Linkify.addLinks(this, android.text.util.Linkify.WEB_URLS)
+    setTextIsSelectable(true)
+    movementMethod = android.text.method.LinkMovementMethod.getInstance()
 }
