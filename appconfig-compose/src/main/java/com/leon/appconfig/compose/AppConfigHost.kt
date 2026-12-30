@@ -6,11 +6,16 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -94,16 +99,29 @@ private fun UpdateDialog(update: UpdateInfo, forced: Boolean, open: (String) -> 
         properties = DialogProperties(dismissOnBackPress = !forced, dismissOnClickOutside = !forced),
         title = { Text(title) },
         text = { ScrollingText(body) },
+        // Full-width buttons need no more than a phone's dialog, also on tablets.
+        modifier = Modifier.widthIn(max = 400.dp),
+        // All the buttons in one column in this slot, none in dismissButton: when the two slots don't fit
+        // on one line, Material3 up to 1.4 misplaces them (a gap, and the last button cut off).
         confirmButton = {
-            TextButton(onClick = { open(update.storeUrl ?: AppConfig.playStoreUrl()) }) {
-                Text(stringResource(R.string.appconfig_update))
-            }
-        },
-        dismissButton = if (forced) null else {
-            {
-                Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-                    TextButton(onClick = AppConfig::dismissUpdate) { Text(stringResource(R.string.appconfig_later)) }
-                    TextButton(onClick = AppConfig::skipVersion) { Text(stringResource(R.string.appconfig_skip_version)) }
+            Column(Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { open(update.storeUrl ?: AppConfig.playStoreUrl()) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.appconfig_update))
+                }
+                if (!forced) {
+                    TextButton(onClick = AppConfig::dismissUpdate, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        Text(stringResource(R.string.appconfig_later))
+                    }
+                    TextButton(
+                        onClick = AppConfig::skipVersion,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                    ) {
+                        Text(stringResource(R.string.appconfig_skip_version))
+                    }
                 }
             }
         },
